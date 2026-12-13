@@ -48,7 +48,6 @@ quote-style = 'single'
 
 [tool.pytest.ini_options]
 pythonpath = "."
-addopts = '-p no:warnings'
 asyncio_default_fixture_loop_scope = 'function'
 
 [tool.coverage.run]
@@ -60,8 +59,8 @@ format = { shell = 'ruff format && ruff check --fix' }
 app = 'fastapi dev joker_task/app.py'
 test = { sequence = ['format', 'test-suite', 'coverage-report'] }
 test-lf = { sequence = ['format', 'test-suite-lf'] }
-test-suite = 'pytest -s -x --cov=joker_task -vv'
-test-suite-lf = 'pytest -s -x --lf'
+test-suite = 'pytest -q -x --cov=joker_task --cov-report=term:skip-covered'
+test-suite-lf = 'pytest -q -x --lf'
 coverage-report = 'coverage html'
 
 [tool.poe] 
