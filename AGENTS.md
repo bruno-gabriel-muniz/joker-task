@@ -4,7 +4,11 @@
 - For changes to existing features, update only the unit and integration tests needed to maintain coverage.
 - Follow the provided interfaces; do not change them without permission. They usually define the task and expected output.
 - If you see a better implementation or an interface improvement, discuss it first. Do not change interfaces without approval.
+- Treat interface signatures and docstrings as architectural and behavioral contracts. Do not modify or violate them without explicit approval.
+- Keep routers focused on HTTP handling and coordinating calls to the provided service interfaces. Keep business rules, date calculations, and data preparation in services.
+- If the existing interfaces prevent this separation, notify the user, explain the specific limitation, and ask for approval before changing any interface or moving business logic into a router.
+- Create commits only when the user explicitly requests them. Group related changes into focused commits, each with a single purpose. Leave unrelated changes out.
 - Follow Conventional Commits. Use lowercase, a scope in parentheses; omit the trailing period and make the commit message in English, being as concise as possible. Example: `chore(agents): config agents.md`.
 - Add version tags, following [Semantic Versioning](https://semver.org/), only to commits that modify functionality or refactor the code itself.
 - Follow the project's formatting style. Run `poetry format` before submitting a PR; `poetry test` also formats the code.
-- There is always a push with --tags, so that the CI can run if necessary.
+- Push only when the user explicitly requests it. Use `git push --tags` unless the user specifies otherwise.
