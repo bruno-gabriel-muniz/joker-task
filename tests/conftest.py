@@ -47,7 +47,8 @@ def client(session):
 
 @pytest.fixture(scope='session')
 def engine():
-    with PostgresContainer('postgres:16', driver='psycopg') as postgres:
+    postgres = PostgresContainer('postgres:16', driver='psycopg')
+    with postgres.with_tmpfs_mount('/var/lib/postgresql/data', 'rw,size=512m'):
         _engine = create_async_engine(postgres.get_connection_url())
         yield _engine
 
