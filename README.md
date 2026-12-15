@@ -1,3 +1,4 @@
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Top Language](https://img.shields.io/github/languages/top/bruno-gabriel-muniz/joker-task)
 ![Build](https://github.com/bruno-gabriel-muniz/joker-task/actions/workflows/ci.yaml/badge.svg)
@@ -7,7 +8,7 @@
 
 ## Sobre o projeto
 
-O **joker-task** é uma api de gerenciamento de tarefas em desenvolvimento que busca ser apenas o *espaço em branco* entre você e a conclusão das suas tarefas.
+O **JokerTask** é uma API de gerenciamento de tarefas em desenvolvimento que busca ser apenas o *espaço em branco* entre você e a conclusão das suas tarefas.
 
 A ideia central é oferecer um sistema de organização **flexível**, **simples de manter** e **agnóstico a metodologias** específicas de produtividade.
 
@@ -19,18 +20,9 @@ Em vez de impor regras, o sistema fornece estruturas mínimas que podem ser comb
 
 O domínio do sistema é organizado em três conceitos centrais, além dos usuários:
 
-- **Tasks**
-  Um único tipo de tarefa, capaz de representar diferentes estratégias de organização, como:
-  - lembretes
-  - quadros Kanban
-  - trackers
-  - ou tarefas simples, sem estrutura adicional
-
-- **Workbenches**  
-  Zonas de trabalho que facilitam a visualização recorrente de determinado conjunto de tarefas.
-
-- **Views**  
-  Filtros reutilizáveis que coletam tarefas com base em critérios específicos.
+- **Tasks:** um único tipo de tarefa, capaz de representar lembretes, quadros Kanban, trackers ou tarefas simples.
+- **Workbenches:** zonas de trabalho que facilitam a visualização recorrente de determinado conjunto de tarefas.
+- **Views:** filtros reutilizáveis que coletam tarefas com base em critérios específicos.
 
 > A ideia é que qualquer técnica de organização surja da **combinação desses elementos**, e não de tipos rígidos de tarefas.
 
@@ -38,43 +30,40 @@ O domínio do sistema é organizado em três conceitos centrais, além dos usuá
 
 ## Status atual
 
-O JokerTask está em desenvolvimento ativo, com foco na construção de uma API de gerenciamento de tarefas flexível, modular e independente de metodologias específicas de produtividade.
-
-Atualmente, o projeto conta com:
+O JokerTask está em desenvolvimento ativo e conta com:
 
 - **Autenticação e autorização:** gerenciamento de usuários e autenticação baseada em JWT.
-- **Gerenciamento de tarefas:** operações CRUD, prioridades, estados, lembretes e associações com tags e workbenches.
-- **Ocorrências de tarefas:** registro, consulta, atualização e remoção de ocorrências individuais, permitindo acompanhar a execução de tarefas em diferentes datas.
-- **Organização flexível:** workbenches e views com filtros reutilizáveis para diferentes formas de organização.
+- **Gerenciamento de tarefas:** CRUD, prioridades, estados, lembretes e associações com tags e workbenches.
+- **Ocorrências de tarefas:** rastreamento da execução de tarefas em diferentes datas.
+- **Recorrências:** geração automática de ocorrências com frequências e modos de repetição configuráveis.
+- **Organização flexível:** workbenches e views com filtros reutilizáveis.
 - **Arquitetura modular:** separação entre routers, serviços, interfaces, modelos ORM e schemas públicos.
-- **Persistência:** SQLAlchemy assíncrono e Alembic para gerenciamento do banco de dados.
-- **Qualidade e automação:** testes automatizados com Pytest, análise e formatação com Ruff, Docker e integração com GitHub Actions.
-- **Desenvolvimento assistido por IA:** instruções em `AGENTS.md` para orientar agentes no respeito às interfaces, convenções e testes do projeto.
-
-### Recorrência de tarefas
-
-Em `POST /tasks/`, envie uma data inicial em `occurrences`. Também é possível adicionar datas por `occurrences_add` em `PATCH /tasks/{id}`.
-
-```json
-{
-  "title": "Revisar pendências",
-  "repetition": "0111110",
-  "recurrence_mode": "scheduled",
-  "occurrences": {"2026-01-09": false}
-}
-```
-
-A máscara vai de domingo a sábado. Cada `1` seleciona um dia. No exemplo, a sexta-feira gera uma ocorrência pendente na segunda-feira, 12 de janeiro. Também são aceitos `daily` (diária), `weekly` (semanal) e `biweekly` (a cada 14 dias). Códigos desconhecidos, vazios ou sem dias ativos não geram ocorrências.
-
-Cada criação ou mudança de pendente para concluída garante apenas a próxima data. O modo padrão `scheduled` usa a data agendada. O modo `completion` usa a data do servidor ao concluir e a data agendada enquanto a ocorrência está pendente. Datas já criadas mantêm seu estado. Para interromper a geração, envie `"repetition": ""` no PATCH.
+- **Persistência:** SQLAlchemy assíncrono e migrações com Alembic.
+- **Qualidade e automação:** testes automatizados, análise estática, Docker e integração contínua.
+- **Desenvolvimento assistido por IA:** contratos arquiteturais e comportamentais documentados nas interfaces e orientações em `AGENTS.md`.
 
 O projeto prioriza a qualidade do código, a testabilidade, a clareza arquitetural e a evolução incremental de suas funcionalidades.
 
 ---
 
+## Novidades
+
+### Dezembro de 2026 — Recorrências e evolução arquitetural
+
+- Implementação da geração automática de ocorrências, com frequências diárias, semanais, quinzenais e dias personalizados.
+- Escolha entre recorrência baseada na data agendada ou na data de conclusão.
+- Processamento de recorrências em lote na camada de serviços.
+- Separação das interfaces por responsabilidade e documentação de seus contratos comportamentais.
+- Otimização do ambiente de testes com PostgreSQL em memória temporária.
+- Ampliação das orientações arquiteturais para agentes de IA.
+
+Consulte o [histórico de commits](https://github.com/bruno-gabriel-muniz/joker-task/commits/main/) para acompanhar a evolução do projeto.
+
+---
+
 ## Sumário
 
-- [Uso de IA no Desenvolvimento](#uso-de-ia-no-desenvolvimento-desse-projeto)
+- [Uso de IA no Desenvolvimento](#uso-de-ia-no-desenvolvimento)
 - [Esquema do Banco de Dados](#esquema-do-banco-de-dados)
 - [Arquitetura](#arquitetura)
 - [Tecnologias Utilizadas](#tecnologias-utilizadas)
@@ -84,15 +73,29 @@ O projeto prioriza a qualidade do código, a testabilidade, a clareza arquitetur
 
 ---
 
-## Uso de IA no Desenvolvimento Desse Projeto
+## Uso de IA no Desenvolvimento
 
-O uso de ferramentas de IA nesse projeto tem o objetivo de explorar soluções mais eficientes, aumentar a confiabilidade do uso de IA no desenvolvimento de software e adquirir experiência prática com essas ferramentas.
+O uso de ferramentas de IA neste projeto tem o objetivo de explorar soluções mais eficientes, aumentar a confiabilidade do uso de IA no desenvolvimento de software e adquirir experiência prática com essas ferramentas.
 
-As sugestões geradas são avaliadas de acordo com as interfaces e convenções do projeto e verificadas com testes e ferramentas de formatação. A IA auxilia o desenvolvimento, mas não substitui a revisão das mudanças nem a validação do código.
+As sugestões geradas são avaliadas de acordo com as interfaces e convenções do projeto e verificadas com testes e ferramentas de formatação.
+
+A IA auxilia o desenvolvimento, mas não substitui a revisão das mudanças nem a validação do código.
 
 ### Configuração do `AGENTS.md`
 
-O AGENTS.md foi configurado para, além de passar os comandos básicos do projeto aos agents, criar um fluxo de desenvolvimento em que 100% de cobertura de código seja mantida enquanto a IA segue o que está definido nas interfaces, facilitando o gerenciamento da arquitetura e a expansão dela com auxílio de agentes com maior contexto de mundo e da intensão do projeto, do que de programação necessariamente.
+O `AGENTS.md` estabelece um fluxo de desenvolvimento orientado por contratos arquiteturais e comportamentais, definidos pelas assinaturas e docstrings das interfaces.
+
+Suas principais diretrizes são:
+
+- Preservar os contratos das interfaces, solicitando aprovação antes de alterá-los.
+- Manter os routers focados no tratamento HTTP e na orquestração dos serviços.
+- Delegar regras de negócio, cálculos e preparação de dados aos serviços.
+- Manter a meta de 100% de cobertura de código por meio de testes unitários e de integração.
+- Criar commits e realizar pushes somente mediante solicitação explícita do usuário.
+- Seguir Conventional Commits e Semantic Versioning.
+- Manter a documentação e a referência arquitetural atualizadas.
+
+Essa abordagem busca permitir que o desenvolvedor mantenha o controle sobre a arquitetura e os contratos do sistema, enquanto delega parte da implementação aos agentes.
 
 ---
 
@@ -116,6 +119,7 @@ erDiagram
         boolean done
         datetime reminder
         string repetition
+        string recurrence_mode
         string state
         int priority
         datetime updated_at
@@ -204,14 +208,12 @@ erDiagram
 
 ## Arquitetura
 
+O projeto adota uma arquitetura modular baseada na separação de responsabilidades e na definição explícita de contratos entre componentes.
+
 ```mermaid
----
-config:
-  theme: dark
----
 flowchart TD
 
-    subgraph Router["Camada HTTP (routers FastAPI)"]
+    subgraph Router["Camada HTTP"]
         AuthRouter[auth]
         TaskRouter[tasks]
         TagRouter[tags]
@@ -226,9 +228,26 @@ flowchart TD
         TagService[tags_service]
         WorkbenchService[workbench_service]
         ViewService[view_service]
-        FilterFactory[make_filters]
         OccurrenceService[occurrence_service]
+        RecurrenceService[recurrence_service]
     end
+
+    subgraph Strategies["Estratégias"]
+        FilterFactory[make_filters]
+        RecurrenceStrategies[Recurrence strategies]
+    end
+
+    subgraph Persistence["Persistência"]
+        ORM[SQLAlchemy ORM]
+        Models[Database models]
+        Database[(Database)]
+    end
+
+    subgraph Mapping["Mapeamento"]
+        Mapper[mapper]
+        Schemas[Pydantic schemas]
+    end
+
     AuthRouter --> Security
 
     TaskRouter --> TaskCollector
@@ -236,6 +255,7 @@ flowchart TD
     TaskRouter --> TagService
     TaskRouter --> WorkbenchService
     TaskRouter --> OccurrenceService
+    TaskRouter --> RecurrenceService
 
     TagRouter --> TagService
     WorkbenchRouter --> WorkbenchService
@@ -243,28 +263,29 @@ flowchart TD
 
     TaskCollector --> FilterFactory
 
-    subgraph Mapper["Mapeamento"]
-        Models[SQLAlchemy Models]
-        Schemas[Pydantic Schemas]
-    end
-    
-    subgraph ORM["Persistência"]
-        Database[Database]
-        SQLAlchemy[SQLAlchemy ORM]
-    end
+    RecurrenceService --> RecurrenceStrategies
+    RecurrenceService --> OccurrenceService
 
-    Database --> SQLAlchemy --> Models --> Schemas
+    Services --> ORM
+    ORM --> Models
+    ORM --> Database
+
+    Router --> Mapper
+    Models --> Mapper
+    Mapper --> Schemas
 ```
 
----
+### Contratos e interfaces
 
-## Fluxo de Requisição
+As interfaces são organizadas por responsabilidade no diretório `joker_task/interfaces`.
+
+Suas assinaturas e docstrings definem as operações disponíveis, os comportamentos esperados e os limites de responsabilidade entre componentes.
+
+Esses contratos orientam as implementações, os testes e o desenvolvimento assistido por IA.
+
+### Fluxo de Requisição
 
 ```mermaid
----
-config:
-  theme: dark
----
 flowchart TD
     User[Usuário] -->|1| Request[Requisição]
     Request -->|2| Router[Roteador]
@@ -277,79 +298,113 @@ flowchart TD
     Router -->|9| Response[Resposta]
     Response -->|10| User
 ```
----
+
+Os routers coordenam as operações necessárias para atender às requisições, enquanto os serviços concentram as regras de negócio.
+
+Os mapeadores convertem os resultados em representações públicas, evitando a exposição direta dos modelos internos de persistência.
 
 ### Principais módulos
 
-- **auth**: Responsável pela autenticação e autorização.
+- **auth:** autenticação e autorização.
+- **security:** tokens, hashing e validações de segurança.
+- **tasks (router):** entrada HTTP e orquestração das operações de tarefas.
+- **occurrence_service:** validação e persistência das ocorrências de tarefas.
+- **recurrence_service:** seleção de estratégias, cálculo de datas e geração de ocorrências em lote.
+- **task_collector:** busca de tarefas e aplicação de filtros dinâmicos.
+- **make_filters:** tradução de filtros para expressões SQL, utilizando os padrões *Factory* e *Strategy*.
+- **task_service:** operações básicas de criação e atualização de tarefas.
+- **tags_service:** gerenciamento de tags e suas associações.
+- **workbench_service:** gerenciamento de workbenches e suas associações.
+- **view_service:** gerenciamento de views e seus filtros reutilizáveis.
+- **mapper:** conversão de modelos ORM em schemas públicos.
+- **interfaces:** contratos de serviços, estratégias e mapeadores.
+- **dependencies:** configuração das dependências utilizadas pelos componentes da aplicação.
 
-- **security**: Implementa regras de segurança (tokens, hashing, validações).
+### Recorrência de tarefas
 
-- **tasks (router)**: Camada de entrada HTTP. Orquestra o fluxo da requisição.
+A geração de recorrências utiliza o padrão *Strategy* e é acionada pela criação ou conclusão de ocorrências, sem depender de um scheduler.
 
-- **occurrence_service**: Gerencia ocorrências de tarefas, como repetições e histórico.
+```mermaid
+flowchart TD
+    Event[Criação ou conclusão de ocorrências]
+    Event --> Service[RecurrenceService]
+    Service --> Mode[Seleção das datas de referência]
+    Mode --> Registry[Strategies Dictionary]
+    Registry --> Interval[IntervalStrategy]
+    Registry --> Weekday[WeekdayStrategy]
+    Interval --> Dates[Próximas datas]
+    Weekday --> Dates
+    Dates --> Occurrence[OccurrenceService]
+```
 
-- **task_collector**: Responsável por buscar tarefas no banco, aplicando filtros dinâmicos usando *Strategy* e o **make_filters**.
+O `RecurrenceService` calcula datas ordenadas e sem duplicatas, delegando a criação das ocorrências ausentes ao `OccurrenceService`.
 
-- **make_filters**: Camada que traduz os filtros para expressão SQL, utilizando o padrão *Factory*
-
-- **task_service**: Gerencia as funções básicas das tasks.
-
-- **tags_service**: Gerencia criação, reutilização, verificação de conflitos e associação de tags com as tasks.
-
-- **workbench_service**: Gerencia coleta, verificação de conflitos e associação de workbenches com as tasks.
-
-- **view_service**: Gerencia criação, reutilização, verificação de conflitos e associação de views com as tasks.
-
-- **mapper**: Converte modelos ORM em schemas públicos, desacoplando banco de dados da API.
+O processamento suporta múltiplas referências e quantidades na camada de serviços. Atualmente, a API gera uma próxima data por referência.
 
 ---
 
 ## Tecnologias Utilizadas
 
-- **Python**
-- **FastAPI**
-- **SQLAlchemy (async)**
-- **Alembic**
-- **Pytest**
-- **Docker**
+| Categoria | Tecnologias |
+| --- | --- |
+| Linguagem | Python |
+| API e validação | FastAPI e Pydantic |
+| Persistência | SQLAlchemy (async), PostgreSQL e Alembic |
+| Autenticação | PyJWT e pwdlib |
+| Testes | Pytest, pytest-cov, Testcontainers e Freezegun |
+| Dependências e automação | Poetry e Poe the Poet |
+| Qualidade de código | Ruff |
+| Logs | Loguru |
+| Infraestrutura | Docker e Docker Compose |
+| Integração contínua | GitHub Actions e Codecov |
 
 ---
 
 ## Estrutura do Projeto
 
-```
+```text
 .
 ├── joker_task
-│   ├── db
-│   │   ├── database.py
-│   │   └── models.py
-│   ├── interfaces
-│   │   └── interfaces.py
-│   ├── router
-│   │   ├── auth.py
-│   │   ├── tags.py
-│   │   ├── tasks.py
-│   │   ├── views.py
-│   │   └── workbenches.py
-│   ├── service
-│   │   ├── dependencies.py
-│   │   ├── make_filters.py
-│   │   ├── mapper.py
-│   │   ├── occurrence_service.py
-│   │   ├── security.py
-│   │   ├── tags_service.py
-│   │   ├── task_collector.py
-│   │   ├── task_service.py
-│   │   ├── view_service.py
-│   │   └── workbench_service.py
-│   ├── __init__.py
-│   ├── app.py
-│   ├── schemas.py
-│   └── settings.py
+│   ├── db
+│   │   ├── database.py
+│   │   └── models.py
+│   ├── interfaces
+│   │   ├── make_filters.py
+│   │   ├── mapper.py
+│   │   ├── occurrence_service.py
+│   │   ├── recurrence.py
+│   │   ├── tags_service.py
+│   │   ├── task_collector.py
+│   │   ├── task_service.py
+│   │   ├── view_service.py
+│   │   └── workbench_service.py
+│   ├── router
+│   │   ├── auth.py
+│   │   ├── tags.py
+│   │   ├── tasks.py
+│   │   ├── views.py
+│   │   └── workbenches.py
+│   ├── service
+│   │   ├── dependencies.py
+│   │   ├── make_filters.py
+│   │   ├── mapper.py
+│   │   ├── occurrence_service.py
+│   │   ├── recurrence_service.py
+│   │   ├── security.py
+│   │   ├── tags_service.py
+│   │   ├── task_collector.py
+│   │   ├── task_service.py
+│   │   ├── view_service.py
+│   │   └── workbench_service.py
+│   ├── __init__.py
+│   ├── app.py
+│   ├── schemas.py
+│   └── settings.py
 ├── migrations
-│   └── ...
+│   └── ...
 ├── tests
+│   ├── conftest.py
+│   ├── test_recurrence.py
 │   └── ...
 ├── AGENTS.md
 ├── poetry.lock
@@ -358,71 +413,130 @@ flowchart TD
 ├── LICENSE
 └── README.md
 ```
+
 ---
 
 ## Como Começar?
 
-### Backend
+**Requisitos:** Python 3.13 ou superior (anterior à versão 4.0) e Poetry.
 
-**Requisitos**: Python 3.13 ou superior (anterior à versão 4.0) e Poetry. O Docker Compose é opcional.
+O Docker Compose é opcional para executar a API, mas os testes de integração requerem Docker em funcionamento.
 
-> O projeto é disponibilizado como uma API. Após iniciá-la, a documentação interativa fica disponível em `http://localhost:8000/docs`.
+### Como baixar o projeto?
 
-
-#### Como baixar o projeto?
-```
+```bash
 git clone https://github.com/bruno-gabriel-muniz/joker-task
+cd joker-task
 ```
-#### Como instalar as dependências?
-```
+
+### Como instalar as dependências?
+
+```bash
 poetry install
 poetry self add 'poethepoet[poetry_plugin]'
 ```
 
-#### Como configurar as variáveis de ambiente?
-```
+### Como configurar as variáveis de ambiente?
+
+```bash
 cp joker_task/.env.example joker_task/.env
 ```
-Antes de iniciar a API, substitua `SECRET_KEY='YourSecretKey'` por uma chave secreta própria.
 
+Antes de iniciar a API, substitua `SECRET_KEY='YourSecretKey'` por uma chave secreta própria e configure a conexão com o banco de dados.
 
-#### Como rodar o projeto?
-```
+### Como rodar o projeto?
+
+```bash
 poetry run alembic upgrade head
 poetry app
 ```
 
-#### Como rodar os testes?
-```
+A documentação interativa da API fica disponível em `http://localhost:8000/docs`.
+
+### Como rodar os testes?
+
+```bash
 poetry test
 ```
 
-#### Como formatar e executar os linters?
+Os testes de integração utilizam PostgreSQL 16 via Testcontainers, com armazenamento temporário em memória (`tmpfs`) e credenciais JWT isoladas.
 
+Para executar novamente os testes que falharam na última execução:
+
+```bash
+poetry test-lf
 ```
+
+### Como formatar e executar os linters?
+
+```bash
 poetry format
+poetry lint
 ```
 
-#### Rodando com Docker
-```
+### Rodando com Docker
+
+```bash
 docker compose up --build -d
 docker compose exec api alembic upgrade head
 ```
+
+### Configurando tarefas recorrentes
+
+Informe o código de repetição, o modo de recorrência e uma ou mais ocorrências iniciais em `POST /tasks/`.
+
+```json
+{
+  "title": "Revisar pendências",
+  "repetition": "0111110",
+  "recurrence_mode": "scheduled",
+  "occurrences": {"2026-01-09": false}
+}
+```
+
+| Código | Frequência |
+| --- | --- |
+| `daily` | Diária |
+| `weekly` | Semanal |
+| `biweekly` | Quinzenal |
+| `0111110` | Segunda a sexta-feira |
+
+As máscaras semanais possuem sete posições, de domingo a sábado, nas quais `1` representa um dia ativo.
+
+| Modo | Data de referência |
+| --- | --- |
+| `scheduled` (padrão) | Data agendada |
+| `completion` | Data de conclusão, quando disponível |
+
+Por exemplo, uma tarefa diária prevista para segunda-feira e concluída na quinta-feira gera uma ocorrência na terça-feira em `scheduled` ou na sexta-feira em `completion`.
+
+Para ocorrências pendentes, ambos os modos utilizam a data agendada.
+
+Utilize `PATCH /tasks/{id}` para adicionar ocorrências por `occurrences_add`, alterar a configuração ou interromper a geração enviando `"repetition": ""`.
+
+Códigos desconhecidos, vazios ou sem dias ativos não geram novas ocorrências. Ocorrências existentes são preservadas.
+
 ---
 
 ## Próximos Passos
 
-- [X] Sistema de Login
-- [X] Sistema de Logs
-- [X] CRUD de Tasks
-- [X] Router Tags
-- [X] Integração com Workbenches
-- [X] Filtros mais avançados (views reutilizáveis)
-- [X] Evolução do domínio de Tags
-- [X] Dockerizar o backend
-- [X] Implementar sistema para o rastreamento da ocorrência de tarefas
-- [X] Implementar auxilío de desenvolvimento com agentes de IA, para estudar otimização e melhorias de confiabilidade.
-- [x] Implementação do sistema de repetição de tarefas
-- [ ] Melhorar documentação de decisões arquiteturais
-- [ ] Refatorações e melhorias arquiteturais contínuas
+### Funcionalidades e melhorias implementadas
 
+- [x] Sistema de login
+- [x] Sistema de logs
+- [x] CRUD de Tasks
+- [x] Router Tags
+- [x] Integração com Workbenches
+- [x] Filtros avançados e views reutilizáveis
+- [x] Evolução do domínio de Tags
+- [x] Dockerização do backend
+- [x] Rastreamento de ocorrências de tarefas
+- [x] Desenvolvimento assistido por agentes de IA
+- [x] Sistema de recorrência de tarefas
+- [x] Separação das interfaces por responsabilidade
+- [x] Otimização do ambiente de testes
+
+### Melhorias planejadas
+
+- [ ] Melhorar a documentação de decisões arquiteturais
+- [ ] Refatorações e melhorias arquiteturais contínuas
