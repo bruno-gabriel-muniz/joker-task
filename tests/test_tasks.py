@@ -217,6 +217,7 @@ async def test_update_task(
         occurrences[2]['occurrence_date'].isoformat(): False,
     }
 
+    assert data.pop('recurrence_mode') == 'scheduled'
     assert data == new_data
 
     assert rsp_tags is not None

@@ -71,15 +71,15 @@ class OccurrenceService(OccurrenceServiceInterface):
             http_status=HTTPStatus.NOT_FOUND,
         )
 
-    @staticmethod
     async def create_occurrences_of_task(
+        self,
         task: Task,
         occurrences: dict[date, bool],
     ) -> Sequence[TaskOccurrence]:
         logger.debug(
             f'creating {len(occurrences)} occurrences for task {task.id_task}'
         )
-        return [
+        created = [
             TaskOccurrence(
                 task=task,
                 id_task=task.id_task,
@@ -88,6 +88,8 @@ class OccurrenceService(OccurrenceServiceInterface):
             )
             for occurrence_date, done in occurrences.items()
         ]
+        self.session.add_all(created)
+        return created
 
     async def get_occurrences_of_task(
         self, task: Task

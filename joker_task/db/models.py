@@ -85,9 +85,7 @@ class Task:
 
     done: Mapped[bool] = mapped_column(Boolean, nullable=True)
     reminder: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    repetition: Mapped[str | None] = mapped_column(
-        String, nullable=True
-    )  # Implementação Temporária # TODO
+    repetition: Mapped[str | None] = mapped_column(String, nullable=True)
     state: Mapped[str | None] = mapped_column(String, nullable=True)  # Kanban
 
     tags: Mapped[List['Tag']] = relationship(
@@ -106,6 +104,9 @@ class Task:
         back_populates='task', init=False, cascade='all, delete-orphan'
     )
     priority: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    recurrence_mode: Mapped[str] = mapped_column(
+        String, default='scheduled', server_default='scheduled'
+    )
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,

@@ -3,6 +3,8 @@ from typing import Sequence
 
 from pydantic import BaseModel, EmailStr, Field
 
+from joker_task.interfaces.recurrence import RecurrenceMode
+
 LOGIC_LIKE = 'LIKE'
 LOGIC_WITH_TAGS = 'WITH_TAGS'
 LOGIC_IN_LIST = 'IN_LIST'
@@ -84,6 +86,7 @@ class TaskSchema(BaseModel):
     workbenches: Sequence[int] = Field(default_factory=list)
     reminder: datetime | None = None
     repetition: str | None = None
+    recurrence_mode: RecurrenceMode = RecurrenceMode.SCHEDULED
     occurrences: dict[date, bool] = Field(default_factory=dict)
     state: str | None = None
     priority: int = 100
@@ -99,6 +102,7 @@ class TaskUpdate(BaseModel):
     workbenches_remove: Sequence[int] | None = None
     reminder: datetime | None = None
     repetition: str | None = None
+    recurrence_mode: RecurrenceMode | None = None
     occurrences_update: dict[date, bool] = Field(default_factory=dict)
     occurrences_add: dict[date, bool] = Field(default_factory=dict)
     occurrences_remove: Sequence[date] = Field(default_factory=list)

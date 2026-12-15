@@ -51,7 +51,22 @@ Atualmente, o projeto conta com:
 - **Qualidade e automação:** testes automatizados com Pytest, análise e formatação com Ruff, Docker e integração com GitHub Actions.
 - **Desenvolvimento assistido por IA:** instruções em `AGENTS.md` para orientar agentes no respeito às interfaces, convenções e testes do projeto.
 
-O desenvolvimento atual está direcionado à implementação do **sistema de repetição automática de tarefas**, utilizando a estrutura de ocorrências já existente.
+### Recorrência de tarefas
+
+Em `POST /tasks/`, envie uma data inicial em `occurrences`. Também é possível adicionar datas por `occurrences_add` em `PATCH /tasks/{id}`.
+
+```json
+{
+  "title": "Revisar pendências",
+  "repetition": "0111110",
+  "recurrence_mode": "scheduled",
+  "occurrences": {"2026-01-09": false}
+}
+```
+
+A máscara vai de domingo a sábado. Cada `1` seleciona um dia. No exemplo, a sexta-feira gera uma ocorrência pendente na segunda-feira, 12 de janeiro. Também são aceitos `daily` e `weekly`. Códigos desconhecidos, vazios ou sem dias ativos não geram ocorrências.
+
+Cada criação ou mudança de pendente para concluída garante apenas a próxima data. O modo padrão `scheduled` usa a data agendada. O modo `completion` usa a data do servidor ao concluir e a data agendada enquanto a ocorrência está pendente. Datas já criadas mantêm seu estado. Para interromper a geração, envie `"repetition": ""` no PATCH.
 
 O projeto prioriza a qualidade do código, a testabilidade, a clareza arquitetural e a evolução incremental de suas funcionalidades.
 
@@ -407,7 +422,7 @@ docker compose exec api alembic upgrade head
 - [X] Dockerizar o backend
 - [X] Implementar sistema para o rastreamento da ocorrência de tarefas
 - [X] Implementar auxilío de desenvolvimento com agentes de IA, para estudar otimização e melhorias de confiabilidade.
-- [ ] Implementação do sistema de repetição de tarefas
+- [x] Implementação do sistema de repetição de tarefas
 - [ ] Melhorar documentação de decisões arquiteturais
 - [ ] Refatorações e melhorias arquiteturais contínuas
 

@@ -56,6 +56,7 @@ class Mapper(MapperInterface):
             ],
             reminder=task_db.reminder,
             repetition=task_db.repetition,
+            recurrence_mode=task_db.recurrence_mode,
             occurrences={
                 occurrence.occurrence_date: occurrence.done
                 for occurrence in occurrences

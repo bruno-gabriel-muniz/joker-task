@@ -25,6 +25,7 @@ class TaskService(TaskServiceInterface):
             workbenches=list(workbenches_db),
             reminder=task.reminder,
             repetition=task.repetition,
+            recurrence_mode=task.recurrence_mode,
             state=task.state,
             priority=task.priority,
         )
@@ -40,6 +41,7 @@ class TaskService(TaskServiceInterface):
             'done',
             'reminder',
             'repetition',
+            'recurrence_mode',
             'state',
             'priority',
         }
