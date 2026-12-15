@@ -67,11 +67,12 @@ def test_login_unauthorized(client: TestClient, users):
 def test_access_expired_refresh_valid(
     auth_client_alice: TestClient, users, settings
 ):
-    auth_client_alice.cookies.set('access_token', '')
+    auth_client_alice.cookies.delete('access_token')
 
     rsp = auth_client_alice.get('/me')
 
     assert rsp.status_code == HTTPStatus.OK
+    assert rsp.cookies.get('access_token')
     assert rsp.json()['email'] == users[0]['email']
 
 

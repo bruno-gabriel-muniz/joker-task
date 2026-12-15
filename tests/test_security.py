@@ -21,10 +21,10 @@ def test_access_token_without_user(client: TestClient, settings):
         settings.SECRET_KEY,
         settings.ALGORITHM,
     )
+    client.cookies.set('access_token', token)
     rsp = client.put(
         '/update_user/',
         json={'username': 'bob', 'password': 'secret'},
-        cookies={'access_token': token},
     )
 
     assert rsp.status_code == HTTPStatus.UNAUTHORIZED
@@ -41,10 +41,10 @@ def test_access_token_fake_user(client: TestClient, settings):
         settings.SECRET_KEY,
         settings.ALGORITHM,
     )
+    client.cookies.set('access_token', token)
     rsp = client.put(
         '/update_user/',
         json={'username': 'bob', 'password': 'secret'},
-        cookies={'access_token': token},
     )
 
     assert rsp.status_code == HTTPStatus.UNAUTHORIZED
@@ -53,10 +53,10 @@ def test_access_token_fake_user(client: TestClient, settings):
 
 def test_access_token_invalid_token(client: TestClient):
     with freeze_time(timedelta(days=1) + datetime.now()):
+        client.cookies.set('access_token', 'fake_token')
         rsp = client.put(
             '/update_user/',
             json={'username': 'bob', 'password': 'secret'},
-            cookies={'access_token': 'fake_token'},
         )
 
     assert rsp.status_code == HTTPStatus.UNAUTHORIZED
@@ -74,10 +74,10 @@ def test_access_token_with_wrong_type(client: TestClient, settings):
         algorithm=settings.ALGORITHM,
     )
 
+    client.cookies.set('access_token', token)
     rsp = client.put(
         '/update_user/',
         json={'username': 'bob', 'password': 'secret'},
-        cookies={'access_token': token},
     )
 
     assert rsp.status_code == HTTPStatus.UNAUTHORIZED
@@ -95,7 +95,7 @@ def test_token_with_wrong_type(auth_client_bob: TestClient, settings):
         key=settings.SECRET_KEY,
         algorithm=settings.ALGORITHM,
     )
-    client.cookies.set('access_token', '')
+    client.cookies.clear()
     client.cookies.set('refresh_token', token)
 
     rsp = client.get('/me/')
@@ -106,18 +106,17 @@ def test_token_with_wrong_type(auth_client_bob: TestClient, settings):
 
 def test_refresh_token_expired(client: TestClient, users):
     with freeze_time(datetime.now()):
-        cookie = client.post(
+        client.post(
             '/login/',
             data={
                 'username': users[1]['email'],
                 'password': users[1]['password'],
             },
-        ).cookies
+        )
     with freeze_time(timedelta(hours=16) + datetime.now()):
         rsp = client.put(
             '/update_user/',
             json={'username': 'bob', 'password': 'secret'},
-            cookies=cookie,
         )
 
     assert rsp.status_code == HTTPStatus.UNAUTHORIZED

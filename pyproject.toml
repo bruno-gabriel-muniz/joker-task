@@ -29,6 +29,7 @@ testcontainers = "^4.14.1"
 asyncpg = {extras = ["gssauth"], version = "^0.31.0"}
 psycopg = "^3.2.10"
 poethepoet = "^0.48.0"
+httpx2 = ">=2,<3"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

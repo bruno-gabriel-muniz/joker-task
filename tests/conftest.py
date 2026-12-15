@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from secrets import token_hex
 from typing import Any
 
 import pytest
@@ -6,7 +7,7 @@ import pytest_asyncio
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from testcontainers.postgres import PostgresContainer
+from testcontainers.community.postgres import PostgresContainer
 
 from joker_task.app import app
 from joker_task.db.database import get_session
@@ -25,6 +26,11 @@ from joker_task.service.security import (
     get_hash_password,
 )
 from joker_task.settings import Settings
+
+
+@pytest.fixture(autouse=True)
+def jwt_secret(monkeypatch):
+    monkeypatch.setenv('SECRET_KEY', token_hex(32))
 
 
 @pytest.fixture
