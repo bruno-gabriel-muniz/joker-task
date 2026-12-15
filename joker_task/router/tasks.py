@@ -1,9 +1,7 @@
-from datetime import date
 from http import HTTPStatus
 
 from fastapi import APIRouter
 
-from joker_task.db.models import Task
 from joker_task.interfaces.recurrence import RecurrenceMode
 from joker_task.schemas import (
     ResponseTasks,
@@ -23,23 +21,9 @@ from joker_task.service.dependencies import (
     T_User,
     T_WorkbenchService,
 )
+from joker_task.service.recurrence_service import recurrence_events
 
 tasks_router = APIRouter(prefix='/tasks', tags=['tasks'])
-
-
-async def _generate_next_occurrences(
-    task: Task,
-    events: dict[date, bool],
-    recurrence_srv: T_RecurrenceService,
-) -> None:
-    today = date.today()
-    for scheduled, done in events.items():
-        await recurrence_srv.update_next_occurrence(
-            task,
-            scheduled,
-            today if done else None,
-            RecurrenceMode(task.recurrence_mode),
-        )
 
 
 @tasks_router.post(
@@ -67,7 +51,10 @@ async def create_task(  # noqa: PLR0913, PLR0917
     await occurrence_srv.create_occurrences_of_task(task_db, task.occurrences)
 
     await session.flush()
-    await _generate_next_occurrences(task_db, task.occurrences, recurrence_srv)
+    events = await recurrence_events(task_db, occurrence_srv, task.occurrences)
+    await recurrence_srv.update_next_occurrences(
+        task_db, events, RecurrenceMode(task_db.recurrence_mode)
+    )
 
     await session.commit()
     await session.refresh(task_db)
@@ -136,20 +123,14 @@ async def update_task(  # noqa: PLR0913, PLR0917
     await tag_srv.update_tags_of_task(
         user, task_db, task.tags_add, task.tags_remove
     )
-    task.tags_add = task.tags_remove = None
 
     await workbench_srv.update_workbenches_of_task(
         user, task_db, task.workbenches_add, task.workbenches_remove
     )
-    task.workbenches_add = task.workbenches_remove = None
 
-    events = task.occurrences_add.copy()
-    if any(task.occurrences_update.values()):
-        previous = await occurrence_srv.get_occurrences_of_task(task_db)
-        for occurrence in previous:
-            scheduled = occurrence.occurrence_date
-            if not occurrence.done and task.occurrences_update.get(scheduled):
-                events[scheduled] = True
+    events = await recurrence_events(
+        task_db, occurrence_srv, task.occurrences_add, task.occurrences_update
+    )
 
     await occurrence_srv.create_occurrences_of_task(
         task_db, task.occurrences_add
@@ -164,7 +145,9 @@ async def update_task(  # noqa: PLR0913, PLR0917
     )
 
     await task_srv.update_task(task_db, task)
-    await _generate_next_occurrences(task_db, events, recurrence_srv)
+    await recurrence_srv.update_next_occurrences(
+        task_db, events, RecurrenceMode(task_db.recurrence_mode)
+    )
 
     await session.commit()
     await session.refresh(task_db)

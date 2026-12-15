@@ -64,7 +64,7 @@ Em `POST /tasks/`, envie uma data inicial em `occurrences`. Também é possível
 }
 ```
 
-A máscara vai de domingo a sábado. Cada `1` seleciona um dia. No exemplo, a sexta-feira gera uma ocorrência pendente na segunda-feira, 12 de janeiro. Também são aceitos `daily` e `weekly`. Códigos desconhecidos, vazios ou sem dias ativos não geram ocorrências.
+A máscara vai de domingo a sábado. Cada `1` seleciona um dia. No exemplo, a sexta-feira gera uma ocorrência pendente na segunda-feira, 12 de janeiro. Também são aceitos `daily` (diária), `weekly` (semanal) e `biweekly` (a cada 14 dias). Códigos desconhecidos, vazios ou sem dias ativos não geram ocorrências.
 
 Cada criação ou mudança de pendente para concluída garante apenas a próxima data. O modo padrão `scheduled` usa a data agendada. O modo `completion` usa a data do servidor ao concluir e a data agendada enquanto a ocorrência está pendente. Datas já criadas mantêm seu estado. Para interromper a geração, envie `"repetition": ""` no PATCH.
 
