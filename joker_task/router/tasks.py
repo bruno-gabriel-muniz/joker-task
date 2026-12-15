@@ -124,6 +124,7 @@ async def update_task(  # noqa: PLR0913, PLR0917
     new_occurrences = await occurrence_srv.create_occurrences_of_task(
         task_db, task.occurrences_add
     )
+    session.add_all(new_occurrences)
 
     await occurrence_srv.update_occurrences_of_task(
         task_db, task.occurrences_update
@@ -134,12 +135,6 @@ async def update_task(  # noqa: PLR0913, PLR0917
     )
 
     await task_srv.update_task(task_db, task)
-
-    occurrences = await occurrence_srv.get_occurrences_of_task(task_db)
-
-    session.add(task_db)
-    session.add_all(new_occurrences)
-    session.add_all(occurrences)
 
     await session.commit()
     await session.refresh(task_db)

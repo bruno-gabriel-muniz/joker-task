@@ -42,7 +42,7 @@ class TaskCollector(TaskCollectorInterface):
             .where(Task.user_email == user.email)
         )
 
-        for campo in filter.model_fields:
+        for campo in type(filter).model_fields:
             filter_sql = self._make_filter(campo, filter, filter_sql)
 
         logger.debug('searching tasks')
